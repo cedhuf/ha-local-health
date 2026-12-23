@@ -41,6 +41,12 @@ def test_live_record():
     )
 
 
+def test_the_heart_rate_can_be_ignored():
+    kept, ignored = parse_record(LIVE), parse_record(LIVE, use_heart_rate=False)
+    assert 102 in kept.values() and 102 not in ignored.values()
+    assert all(ignored[key] == kept[key] for key in ("timestamp", "weight", "impedance", "user"))
+
+
 def test_offline_record_without_user():
     record = parse_record(OFFLINE[:-7] + bytes(4) + OFFLINE[-3:])
     assert (record["weight"], record["heart_rate"], record["impedance"]) == (67.7, 94, 575)

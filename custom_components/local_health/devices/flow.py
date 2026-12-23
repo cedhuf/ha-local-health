@@ -30,6 +30,7 @@ from ..const import (
     CONF_NOTIFY,
     CONF_PEOPLE,
     CONF_PIN,
+    CONF_USE_HEART_RATE,
     SUBENTRY_DEVICE,
 )
 from . import PROFILES, profile_for_advertisement
@@ -276,6 +277,9 @@ class DeviceSubentryFlow(ConfigSubentryFlow):
         schema[vol.Optional(CONF_PEOPLE, default=chosen)] = person_select(True)
         if users or self._profile.user_slots:
             schema[vol.Required(CONF_ALWAYS_ASK, default=current.get(CONF_ALWAYS_ASK, False))] = bool
+            if self._profile.user_slots:
+                use_heart_rate = current.get(CONF_USE_HEART_RATE, True)
+                schema[vol.Required(CONF_USE_HEART_RATE, default=use_heart_rate)] = bool
         else:
             default = current.get(CONF_DEFAULT_PERSON)
             schema[
@@ -334,6 +338,8 @@ class DeviceSubentryFlow(ConfigSubentryFlow):
         }
         if self._profile.device_users or self._profile.user_slots:
             data[CONF_ALWAYS_ASK] = user_input.get(CONF_ALWAYS_ASK, False)
+            if self._profile.user_slots:
+                data[CONF_USE_HEART_RATE] = user_input.get(CONF_USE_HEART_RATE, True)
         else:
             data[CONF_DEFAULT_PERSON] = default
         return data

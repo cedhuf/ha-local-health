@@ -17,6 +17,8 @@ CONF_PIN = "pin"
 CONF_PEOPLE = "people"
 CONF_NOTIFY = "notify"
 CONF_ALWAYS_ASK = "always_ask"
+# Scales: keep the heart rate they measure (default True)
+CONF_USE_HEART_RATE = "use_heart_rate"
 CONF_DEFAULT_PERSON = "default_person"
 CONF_DISABLED = "disabled"
 # Entry option: show the sidebar panel. Off, Local Health works like Braun Health BLE did.

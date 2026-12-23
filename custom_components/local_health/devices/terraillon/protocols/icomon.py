@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any
 
 from bleak import BleakClient
 
+from ....const import CONF_USE_HEART_RATE
 from ...gatt import async_read_identity
 
 if TYPE_CHECKING:
@@ -134,12 +135,14 @@ def impedance_in_tenths(device_info: bytes) -> bool:
     return len(device_info) >= 5 and bool(int.from_bytes(device_info[1:5], "big") & (1 << 28))
 
 
-def parse_record(payload: bytes, tenths: bool = False) -> dict[str, Any]:
-    """Parse an A5 or A7 record: time, weight, heart rate, impedances, user."""
+def parse_record(payload: bytes, tenths: bool = False, use_heart_rate: bool = True) -> dict[str, Any]:
+    """Parse an A5 or A7 record: time, weight, heart rate unless ignored, impedances, user."""
     result: dict[str, Any] = {"raw_hex": payload.hex()}
     if len(payload) < 11:
         return result
     when, packed, heart_rate, count = struct.unpack(">IIBB", payload[1:11])
+    if not use_heart_rate:
+        heart_rate = 0
     offset = 11 + 2 * count
     impedances = [
         int.from_bytes(payload[11 + 2 * i : 13 + 2 * i], "big") / (10 if tenths else 1) for i in range(count)
@@ -243,7 +246,8 @@ async def async_run_session(device: Device, client: BleakClient, disconnected: a
                     await send(current_user(users[0], datetime.now(time_zone)))
                     await send(user_list(users, datetime.now(time_zone).date()))
                 continue
-            await device.async_add_record(parse_record(payload, tenths))
+            use_heart_rate = device.config.get(CONF_USE_HEART_RATE, True)
+            await device.async_add_record(parse_record(payload, tenths, use_heart_rate))
             await device.async_synced()
         await device.async_synced()
     finally:

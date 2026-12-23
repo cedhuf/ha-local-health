@@ -101,11 +101,13 @@
           "description": "The scale recognises up to 8 people by their weight and sends each weighing with that person: it goes straight to them. A weighing the scale could not place waits to be attributed, by notification or from the Local Health panel. For impedance and heart rate the scale needs each person's height, birth date and sex: set them in the Local Health panel, Settings, People.",
           "data": {
             "always_ask": "Always ask who was on the scale",
+            "use_heart_rate": "Use heart rate from scale",
             "people": "People weighed",
             "notify": "Phones asked to attribute a weighing"
           },
           "data_description": {
             "always_ask": "Checked: every weighing waits until you choose the person. Unchecked: the scale chooses.",
+            "use_heart_rate": "Unchecked: the heart rate the scale sends is ignored; weight, impedance and BMI are kept.",
             "people": "Home Assistant people, people Local Health already knows, or a new first name to type. The first 8 are sent to the scale.",
             "notify": "Only for weighings waiting to be attributed: a notification with one button per person, naming the one the scale suggests."
           }
