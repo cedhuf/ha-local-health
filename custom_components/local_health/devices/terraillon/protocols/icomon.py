@@ -157,7 +157,7 @@ def parse_record(payload: bytes, tenths: bool = False) -> dict[str, Any]:
         "unit": "kg",
     }
     if heart_rate:
-        result["heart_rate"] = heart_rate
+        result["pulse"] = heart_rate
     if impedances and impedances[0]:
         result["impedance"] = impedances[0]
     if user_id:

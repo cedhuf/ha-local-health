@@ -127,10 +127,11 @@ survive it.
 - The scale's users are the people linked to it, up to 8, with their height, birth date
   and sex from **Settings** > **People** and their last weight. A person without height,
   birth date or sex is not sent.
-- Weight and heart rate on the device; weight, heart rate and BMI on each person, with
+- Weight and pulse on the device; weight, pulse and BMI on each person, with
   statistics at the weighing time. Impedance as a device sensor, disabled by default.
 - **Always ask who was on the scale** (off by default) keeps every weighing waiting until a
   person is chosen; the phone notification names the person the scale suggests.
+- The heart rate is kept as **Pulse**, like the oximeter's and the blood pressure monitors'.
 - Heart rate and impedance need bare feet on the electrodes: in socks, the scale sends the
   weight only.
 - The screen is left as the scale draws it: the one setting tried (`B6`) is acknowledged

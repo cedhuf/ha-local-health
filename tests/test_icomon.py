@@ -33,7 +33,7 @@ def test_split_frames_join_back():
 def test_live_record():
     record = parse_record(LIVE)
     assert record["timestamp"] == datetime.fromtimestamp(0x6B229B73, UTC).isoformat()
-    assert (record["weight"], record["heart_rate"], record["impedance"], record["user"]) == (
+    assert (record["weight"], record["pulse"], record["impedance"], record["user"]) == (
         67.65,
         102,
         581,
@@ -43,14 +43,14 @@ def test_live_record():
 
 def test_offline_record_without_user():
     record = parse_record(OFFLINE[:-7] + bytes(4) + OFFLINE[-3:])
-    assert (record["weight"], record["heart_rate"], record["impedance"]) == (67.7, 94, 575)
+    assert (record["weight"], record["pulse"], record["impedance"]) == (67.7, 94, 575)
     assert "user" not in record
 
 
 def test_unset_clock_falls_back_to_now():
     record = parse_record(bytes.fromhex("a7000000100001084200000000000000"))
     assert datetime.fromisoformat(record["timestamp"]) > datetime(2026, 1, 1, tzinfo=UTC)
-    assert "heart_rate" not in record and "impedance" not in record and "user" not in record
+    assert "pulse" not in record and "impedance" not in record and "user" not in record
 
 
 def test_device_info_announces_whole_ohms():

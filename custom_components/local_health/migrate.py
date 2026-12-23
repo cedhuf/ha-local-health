@@ -201,6 +201,18 @@ def fold(name: str) -> str:
     )
 
 
+def _statistic_metadata(new_id: str, name: str, statistic: Statistic) -> StatisticMetaData:
+    return StatisticMetaData(
+        mean_type=StatisticMeanType.ARITHMETIC,
+        has_sum=False,
+        name=name,
+        source=DOMAIN,
+        statistic_id=new_id,
+        unit_class=statistic.unit_class,
+        unit_of_measurement=statistic.unit,
+    )
+
+
 async def _async_move_statistics(
     hass: HomeAssistant, old_id: str, new_id: str, name: str, statistic: Statistic
 ) -> list[dict[str, Any]]:
@@ -220,15 +232,7 @@ async def _async_move_statistics(
         return []
     async_add_external_statistics(
         hass,
-        StatisticMetaData(
-            mean_type=StatisticMeanType.ARITHMETIC,
-            has_sum=False,
-            name=name,
-            source=DOMAIN,
-            statistic_id=new_id,
-            unit_class=statistic.unit_class,
-            unit_of_measurement=statistic.unit,
-        ),
+        _statistic_metadata(new_id, name, statistic),
         [
             StatisticData(
                 start=dt_util.utc_from_timestamp(r["start"]), mean=r["mean"], min=r["min"], max=r["max"]
@@ -238,6 +242,62 @@ async def _async_move_statistics(
     )
     recorder.async_clear_statistics([old_id])
     return rows[old_id]
+
+
+async def async_move_scale_pulse(hass: HomeAssistant, entry: ConfigEntry, store: Store) -> None:
+    """File the heart rate of the Terraillon scale as pulse, as every other device does.
+
+    Runs once. Entity ids stay, so dashboards and history keep working.
+    """
+    if await hass.async_add_executor_job(store.setting, "scale_pulse_moved"):
+        return
+    profile = PROFILES["FI2319LB-C"]
+    moved = await hass.async_add_executor_job(
+        store.move_device_metric, profile.manufacturer.lower(), "heart_rate", "pulse"
+    )
+
+    statistic = next(s for s in profile.kind.statistics if s.field == "pulse")
+    for person in await hass.async_add_executor_job(store.persons):
+        new_id = statistic_id(person["id"], "pulse")
+        name = f"{person['name']} {profile.name}{statistic.name_suffix}"
+        rows = await _async_move_statistics(
+            hass, statistic_id(person["id"], "heart_rate"), new_id, name, statistic
+        )
+        # An hour another device measured too counts both.
+        hours = []
+        for row in rows:
+            start = dt_util.utc_from_timestamp(row["start"])
+            if summary := await hass.async_add_executor_job(store.hour_summary, person["id"], "pulse", start):
+                hours.append(
+                    StatisticData(start=start, mean=summary["mean"], min=summary["min"], max=summary["max"])
+                )
+        if hours:
+            async_add_external_statistics(hass, _statistic_metadata(new_id, name, statistic), hours)
+
+    ent_reg = er.async_get(hass)
+    for subentry in entry.get_subentries_of_type(SUBENTRY_DEVICE):
+        if subentry.data[CONF_MODEL] != profile.model_id:
+            continue
+        for entity in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
+            if entity.config_subentry_id != subentry.subentry_id or not entity.unique_id.endswith(
+                "_heart_rate"
+            ):
+                continue
+            unique_id = f"{entity.unique_id.removesuffix('_heart_rate')}_pulse"
+            if ent_reg.async_get_entity_id(entity.domain, DOMAIN, unique_id):
+                ent_reg.async_remove(entity.entity_id)
+            else:
+                ent_reg.async_update_entity(entity.entity_id, new_unique_id=unique_id)
+        # The weighings still waiting for a person, and the latest one.
+        state: HAStore[dict[str, Any]] = HAStore(hass, 1, f"{DOMAIN}.device.{subentry.subentry_id}")
+        if kept := await state.async_load():
+            for record in (*kept.get("pending", []), kept.get("latest_record") or {}):
+                if "heart_rate" in record:
+                    record["pulse"] = record.pop("heart_rate")
+            await state.async_save(kept)
+    if moved:
+        _LOGGER.info("Moved %d heart rates of the scale to pulse", moved)
+    await hass.async_add_executor_job(store.set_setting, "scale_pulse_moved", "1")
 
 
 async def async_merge_import_duplicates(hass: HomeAssistant, entry: ConfigEntry, store: Store) -> None:

@@ -208,17 +208,11 @@
       "weight": {
         "name": "Poids"
       },
-      "heart_rate": {
-        "name": "Pouls"
-      },
       "impedance": {
         "name": "Impédance"
       },
       "person_weight": {
         "name": "Poids {person}"
-      },
-      "person_heart_rate": {
-        "name": "Pouls {person}"
       },
       "person_bmi": {
         "name": "IMC {person}"

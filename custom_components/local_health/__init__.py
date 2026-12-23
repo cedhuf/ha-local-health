@@ -19,7 +19,7 @@ from .core.model import COUNTERS
 from .core.admin import put_restore
 from .core.store import Store
 from .devices.device import Device
-from .migrate import async_import_legacy, async_merge_import_duplicates
+from .migrate import async_import_legacy, async_merge_import_duplicates, async_move_scale_pulse
 from .panel import async_register_panel, async_remove_panel
 from .transfer import async_wait_import
 
@@ -65,6 +65,8 @@ async def _async_start(hass: HomeAssistant, entry: LocalHealthConfigEntry, store
     panel = entry.options.get(CONF_PANEL, True)
     entry.runtime_data = LocalHealthData(store, Collector(hass, store, announce=panel))
     imported = await async_import_legacy(hass, entry, store)
+    # Before the devices start: the entities they no longer have are removed below.
+    await async_move_scale_pulse(hass, entry, store)
     await async_merge_import_duplicates(hass, entry, store)
     # Once: copies stored before they were caught at write.
     if not await hass.async_add_executor_job(store.setting, "copies_dropped"):

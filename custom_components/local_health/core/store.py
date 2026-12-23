@@ -586,6 +586,24 @@ class Store(DataAdmin, Ranking):
             ).fetchone()
         return dict(row) if row["count"] else None
 
+    def move_device_metric(self, source: str, old: str, new: str) -> int:
+        """File what the devices of a manufacturer read of one metric under another."""
+        # Only what a device session stored: its ids end with the metric, unlike an import's.
+        where = "source = ? AND metric = ? AND id = session_id || '_' || metric"
+        with self._lock, self._transaction():
+            self._db.execute(
+                f"DELETE FROM measurements WHERE {where}"
+                " AND session_id || '_' || ? IN (SELECT id FROM measurements)",
+                (source, old, new),
+            )
+            moved = self._db.execute(
+                f"UPDATE measurements SET metric = ?, id = session_id || '_' || ? WHERE {where}",
+                (new, new, source, old),
+            ).rowcount
+            if moved:
+                self._log("move_metric", source, old, new)
+        return moved
+
     def reattribute(self, measurement_id: str, person_id: str | None) -> Measurement:
         with self._lock, self._transaction():
             before = self._db.execute(

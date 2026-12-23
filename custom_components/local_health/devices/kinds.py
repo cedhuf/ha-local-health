@@ -212,8 +212,8 @@ BLOOD_PRESSURE = MeasurementKind(
 
 def _format_body(record: dict[str, Any], language: str, _unit: str) -> str:
     text = f"{record.get('weight')} kg"
-    if heart_rate := record.get("heart_rate"):
-        text += f", {heart_rate} {BPM}"
+    if pulse := record.get("pulse"):
+        text += f", {pulse} {BPM}"
     return text.replace(".", ",") if language == "fr" else text
 
 
@@ -234,25 +234,14 @@ def _weight_sensor(**kwargs: Any) -> DeviceSensorDescription:
     )
 
 
-def _heart_rate_sensor(**kwargs: Any) -> DeviceSensorDescription:
-    return DeviceSensorDescription(
-        key="heart_rate",
-        translation_key="heart_rate",
-        native_unit_of_measurement=BPM,
-        suggested_display_precision=0,
-        icon="mdi:heart",
-        **kwargs,
-    )
-
-
 BODY = MeasurementKind(
     key="body",
     value_fields=("weight",),
-    metrics={"weight": "weight", "heart_rate": "heart_rate", "bmi": "bmi"},
+    metrics={"weight": "weight", "pulse": "pulse", "bmi": "bmi"},
     attributes=("impedance", "user"),
     device_sensors=(
         _weight_sensor(record_attributes=True, state_class=SensorStateClass.MEASUREMENT),
-        _heart_rate_sensor(state_class=SensorStateClass.MEASUREMENT),
+        _pulse_sensor(state_class=SensorStateClass.MEASUREMENT),
         DeviceSensorDescription(
             key="impedance",
             translation_key="impedance",
@@ -263,7 +252,7 @@ BODY = MeasurementKind(
     ),
     person_sensors=(
         _weight_sensor(),
-        _heart_rate_sensor(),
+        _pulse_sensor(),
         SensorEntityDescription(
             key="bmi",
             translation_key="bmi",
@@ -273,7 +262,7 @@ BODY = MeasurementKind(
     ),
     statistics=(
         Statistic("weight", UnitOfMass.KILOGRAMS, MassConverter.UNIT_CLASS),
-        Statistic("heart_rate", BPM, None, " heart rate"),
+        Statistic("pulse", BPM, None, " pulse"),
         Statistic("bmi", "kg/m²", None, " BMI"),
     ),
     format_value=_format_body,
