@@ -16,7 +16,7 @@
   import Sources from "./Sources.svelte";
   import { panel } from "./state.svelte.js";
   import { household, IMPORTS, ROWS, SOURCE_NAMES as NAMES } from "./readings.js";
-  import { language, t as translate } from "./i18n.js";
+  import { locale, t as translate } from "./i18n.js";
 
   let overview = $state(null);
   let sources = $state([]);
@@ -28,7 +28,7 @@
   let scroller;
 
   const hass = $derived(panel.hass);
-  const lang = $derived(language(hass));
+  const lang = $derived(locale(hass));
   const t = $derived((key, vars) => translate(hass, key, vars));
   const people = $derived(hass && overview ? household(hass, overview.persons) : []);
   const isAdmin = $derived(Boolean(hass?.user?.is_admin));
