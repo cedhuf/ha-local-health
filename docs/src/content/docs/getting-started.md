@@ -56,7 +56,7 @@ Events for automations: `local_health_measurement`, `local_health_attribution`, 
 
 ## Link your other integrations
 
-Local Health finds the health sensors of Withings, Google Health and others in **Settings** > **Integrations**. Link the ones you want and every value is kept from then on, with what the recorder still holds. [Sources](/ha-local-health/sources/) lists what each one gives.
+Local Health finds the health sensors of Withings, Google Health, the Home Assistant app and others in **Settings** > **Integrations**. Link the ones you want and every value is kept from then on, with what the recorder still holds. [Sources](/ha-local-health/sources/) lists what each one gives.
 
 ## Enter a reading by hand
 

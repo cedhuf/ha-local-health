@@ -11,6 +11,7 @@ One page per source Local Health reads, each listing what it keeps today and wha
 | Google Health (Fitbit) | File import (a Google Takeout export) | [Google Takeout](/ha-local-health/sources/google-takeout/) |
 | Withings | Home Assistant integration | [Withings](/ha-local-health/sources/withings/) |
 | Google Health (Fitbit) | Home Assistant integration | [Google Health](/ha-local-health/sources/google-health/) |
+| Home Assistant app (Apple Health, Health Connect, the phone's steps) | Home Assistant integration | [Home Assistant app](/ha-local-health/sources/home-assistant-app/) |
 | By hand | The **+** button of a person's page, or the `local_health.add_reading` action | [Getting started](/ha-local-health/getting-started/#enter-a-reading-by-hand) |
 | Any other integration | Home Assistant integration, two generic rules | [below](#any-other-integration) |
 

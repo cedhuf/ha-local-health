@@ -20,7 +20,7 @@ Sick of vendor apps that are bad or no longer maintained? Of handing your vitals
 - **A sidebar panel**: the whole family on one board, a page per person with a chart for each measurement, readings to attribute. It can be turned off in the integration's options.
 - **Your data, in and out**: import years of history from Apple Health or Google Health (Fitbit), with readings that arrive twice through two apps kept once, export everything as CSV or as the whole database.
 
-Integrations Local Health recognises today are Withings and Google Health, plus weight and heart rate sensors from any integration: see [Sources](https://cedhuf.github.io/ha-local-health/sources/), one page per source with what is kept and what is not yet. To add another one, open an issue first, the page explains why.
+Integrations Local Health recognises today are Withings, Google Health and the Home Assistant app (Apple Health, Health Connect and the phone's steps), plus weight and heart rate sensors from any integration: see [Sources](https://cedhuf.github.io/ha-local-health/sources/), one page per source with what is kept and what is not yet. To add another one, open an issue first, the page explains why.
 
 Classic integrations keep only what the recorder keeps. Braun Health BLE itself stored hourly averages and the last reading: every individual measurement was lost. Local Health stores each one, in a local SQLite database included in your Home Assistant backups.
 
