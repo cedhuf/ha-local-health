@@ -46,7 +46,7 @@ Braun Health BLE itself, as it was at 0.1.21, stays on the [`braun-health-ble`](
 | **Braun ThermoScan 7+ Connect (`IRT6575`)** | Ear Thermometer | ✅ Full Support | [7 people](CONTRIBUTORS.md#braun-thermoscan-7-connect-irt6575) |
 | **Braun ThermoScan 4 Connect (`IRT3575`)** | Ear Thermometer | 🧪 Untested | Nobody yet |
 | **Braun ExactFit 5 Connect (`BUA6350`)** | Blood Pressure Monitor | 🧪 Experimental | [1 person](CONTRIBUTORS.md#braun-exactfit-5-connect-bua6350) |
-| **Terraillon Color Connect (`FI2319LB-C`)** | Scale | 🧪 Experimental | [1 person](CONTRIBUTORS.md#terraillon-color-connect-fi2319lb-c) |
+| **Terraillon Color Connect (`FI2319LB-C`)** | Scale | 🧪 Experimental | [2 people](CONTRIBUTORS.md#terraillon-color-connect-fi2319lb-c) |
 | **Medisana PM 100 connect (`PM100`)** | Pulse Oximeter | 🧪 Experimental | [1 person](CONTRIBUTORS.md#medisana-pm-100-connect-pm100) |
 
 Everything stays local: direct Bluetooth, or any ESPHome Bluetooth proxy, and no vendor account. Each reading reaches Home Assistant within a second, the thermometer's clock is kept right, and failed readings (`LO`, `HI`, error screens) are logged instead of filed.

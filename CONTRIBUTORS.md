@@ -2,6 +2,13 @@
 
 Thanks to everyone who helped.
 
+## Panel
+
+| Who | What |
+| --- | --- |
+| [@cedhuf](https://github.com/cedhuf) | Maintainer |
+| [@agigante80](https://github.com/agigante80) | Times in the 12 or 24 hour format of the profile [#13](https://github.com/cedhuf/ha-local-health/pull/13) |
+
 ## Braun ThermoScan 7+ Connect (`IRT6575`)
 
 | Who | What |
@@ -25,6 +32,7 @@ Thanks to everyone who helped.
 | Who | What |
 | --- | --- |
 | [@cedhuf](https://github.com/cedhuf) | Maintainer |
+| [@DariBer](https://github.com/DariBer) | Connection retry, BMI, person choice and pulse [#8](https://github.com/cedhuf/ha-local-health/pull/8), [#9](https://github.com/cedhuf/ha-local-health/pull/9), [#10](https://github.com/cedhuf/ha-local-health/pull/10), [#11](https://github.com/cedhuf/ha-local-health/pull/11), [#12](https://github.com/cedhuf/ha-local-health/pull/12), tested |
 
 ## Medisana PM 100 connect (`PM100`)
 
