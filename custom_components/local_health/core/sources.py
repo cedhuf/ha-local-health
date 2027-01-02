@@ -36,6 +36,10 @@ def default(origin: str) -> tuple[str, str]:
         return origin, APP
     if len(parts) == 1:
         return origin, PHONE if origin in PHONE_PLATFORMS else DEVICE
+    if parts[0] in PHONE_PLATFORMS:
+        # Equal to the phone's own count, so the name decides: Apple Health and Health Connect,
+        # which also hold what a watch counted, come before it.
+        return parts[1], PHONE
     if len(parts) == 3:
         return parts[2], DEVICE
     return parts[1], APP

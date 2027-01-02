@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, time, tzinfo
 from typing import Any
@@ -18,10 +19,23 @@ class Recognition:
     # session the value is: a sensor showing the last session keeps showing it on restart, when
     # its own change would date it today; the day sums its sessions (a night and naps).
     session: tuple[str, str] | None = None
+    # The store behind an app that relays several, part of the origin: each counts on its own.
+    app: str | None = None
+    # A count since the phone last restarted instead of one for the day.
+    since_boot: bool = False
 
 
 _R = Recognition
 _GH_SLEEP = ("sleep_end_time", "sleep_start_time")
+
+
+def _apple(metric: str, daily: bool = False) -> Recognition:
+    return Recognition(metric, daily, app="Apple Health")
+
+
+def _connect(metric: str, daily: bool = False) -> Recognition:
+    return Recognition(metric, daily, app="Health Connect")
+
 
 # Keyed on the unique_id suffix, which each integration keeps stable. Listed in the site's sources pages.
 KNOWN: dict[str, dict[str, Recognition]] = {
@@ -130,6 +144,72 @@ KNOWN: dict[str, dict[str, Recognition]] = {
         "sugar": _R("sugar", daily=True),
         "sodium": _R("sodium", daily=True),
     },
+    # The Home Assistant app. Ids and meanings read in the code of both apps, 2027-01-02.
+    "mobile_app": {
+        # iPhone, its own motion sensor: totals since midnight.
+        "pedometer_steps": _R("steps", daily=True),
+        "pedometer_distance": _R("distance", daily=True),
+        "pedometer_floors_ascended": _R("floors", daily=True),
+        # iPhone, Apple Health: totals since midnight, the last night, or the latest sample.
+        "health_steps": _apple("steps", daily=True),
+        "health_distance_walking_running": _apple("distance", daily=True),
+        "health_active_energy_burned": _apple("active_energy", daily=True),
+        "health_flights_climbed": _apple("floors", daily=True),
+        "health_dietary_water": _apple("water_intake", daily=True),
+        "health_sleep_duration": _apple("sleep_session", daily=True),
+        "health_sleep_in_bed": _apple("sleep_in_bed", daily=True),
+        "health_sleep_awake": _apple("sleep_awake", daily=True),
+        "health_sleep_core": _apple("sleep_light", daily=True),
+        "health_sleep_deep": _apple("sleep_deep", daily=True),
+        "health_sleep_rem": _apple("sleep_rem", daily=True),
+        "health_resting_heart_rate": _apple("resting_heart_rate", daily=True),
+        "health_walking_heart_rate_average": _apple("walking_heart_rate", daily=True),
+        "health_heart_rate": _apple("heart_rate"),
+        "health_heart_rate_variability": _apple("hrv_sdnn"),
+        "health_blood_pressure_systolic": _apple("blood_pressure_systolic"),
+        "health_blood_pressure_diastolic": _apple("blood_pressure_diastolic"),
+        "health_oxygen_saturation": _apple("spo2"),
+        "health_respiratory_rate": _apple("respiratory_rate"),
+        "health_body_temperature": _apple("body_temperature"),
+        "health_blood_glucose": _apple("blood_glucose"),
+        "health_body_mass": _apple("weight"),
+        "health_body_fat_percentage": _apple("body_fat"),
+        "health_lean_body_mass": _apple("lean_body_mass"),
+        "health_height": _apple("height"),
+        "health_vo2_max": _apple("vo2_max"),
+        # Android, the phone's own step counter.
+        "steps_sensor": Recognition("steps", daily=True, app="Phone", since_boot=True),
+        # Android, Health Connect: totals since midnight, the last sleep, or the latest record.
+        "health_connect_steps": _connect("steps", daily=True),
+        "health_connect_distance": _connect("distance", daily=True),
+        "health_connect_total_active_calories_burned": _connect("active_energy", daily=True),
+        "health_connect_total_calories_burned": _connect("total_energy", daily=True),
+        "health_connect_floors_climbed": _connect("floors", daily=True),
+        "health_connect_elevation_gained": _connect("elevation", daily=True),
+        "health_connect_hydration": _connect("water_intake", daily=True),
+        "health_connect_sleep_duration": _connect("sleep_session", daily=True),
+        "health_connect_sleep_light_duration": _connect("sleep_light", daily=True),
+        "health_connect_sleep_deep_duration": _connect("sleep_deep", daily=True),
+        "health_connect_sleep_rem_duration": _connect("sleep_rem", daily=True),
+        "health_connect_sleep_awake_duration": _connect("sleep_awake", daily=True),
+        "health_connect_resting_heart_rate": _connect("resting_heart_rate", daily=True),
+        "health_connect_heart_rate": _connect("heart_rate"),
+        "health_connect_heart_rate_variability": _connect("hrv_rmssd"),
+        "health_connect_systolic_blood_pressure": _connect("blood_pressure_systolic"),
+        "health_connect_diastolic_blood_pressure": _connect("blood_pressure_diastolic"),
+        "health_connect_oxygen_saturation": _connect("spo2"),
+        "health_connect_respiratory_rate": _connect("respiratory_rate"),
+        "health_connect_body_temperature": _connect("body_temperature"),
+        "health_connect_blood_glucose": _connect("blood_glucose"),
+        "health_connect_weight": _connect("weight"),
+        "health_connect_body_fat": _connect("body_fat"),
+        "health_connect_lean_body_mass": _connect("lean_body_mass"),
+        "health_connect_bone_mass": _connect("bone_mass"),
+        "health_connect_body_water_mass": _connect("body_water"),
+        "health_connect_basal_metabolic_rate": _connect("basal_metabolic_rate"),
+        "health_connect_height": _connect("height"),
+        "health_connect_vo2_max": _connect("vo2_max"),
+    },
 }
 
 # Integrations Local Health reads by other means.
@@ -171,6 +251,7 @@ _SYNONYMS = {
     "br/min": "/min",
     "breaths/min": "/min",
     "ml/min/kg": "mL/kg/min",
+    "mL/kg·min": "mL/kg/min",
     "beats/min": "bpm",
     # Withings reports kilocalories under this name.
     "calories": "kcal",
@@ -191,6 +272,20 @@ _FACTORS = {
     # Glucose: 18 is the factor Home Assistant uses too.
     ("mmol/L", "mg/dL"): 18,
     ("g/L", "mg/dL"): 100,
+    # Health Connect's respiratory rate comes in bpm.
+    ("bpm", "/min"): 1,
+    # What Home Assistant converts to in a US household.
+    ("oz", "kg"): 0.028349523125,
+    ("st", "kg"): 6.35029318,
+    ("mi", "km"): 1.609344,
+    ("ft", "km"): 0.0003048,
+    ("ft", "m"): 0.3048,
+    ("ft", "cm"): 30.48,
+    ("in", "cm"): 2.54,
+    ("fl. oz.", "L"): 0.0295735295625,
+    ("gal", "L"): 3.785411784,
+    ("inHg", "mmHg"): 25.4,
+    ("psi", "mmHg"): 51.714932572,
 }
 
 
@@ -207,8 +302,32 @@ def to_canonical(metric: str, value: float, unit: str | None) -> float:
     raise ValueError(f"cannot convert {unit!r} to {target!r} for {metric}")
 
 
+def told(attributes: Mapping[str, Any]) -> tuple[datetime | None, datetime | None]:
+    """When a Health Connect sensor says its value was measured, and for a sleep when it started.
+    Totals of the day carry an end time alone, the moment they were read: not a measurement's."""
+    try:
+        if "startTime" in attributes:
+            return _moment(attributes["endTime"]), _moment(attributes["startTime"])
+        return _moment(attributes["date"]), None
+    except (KeyError, TypeError, ValueError):
+        return None, None
+
+
+def _moment(text: str) -> datetime:
+    at = datetime.fromisoformat(text)
+    if at.tzinfo is None:
+        raise ValueError(f"{text} has no time zone")
+    return at
+
+
 def measurement(
-    link: dict[str, Any], entity_id: str, state: str, unit: str | None, changed: datetime, tz: tzinfo
+    link: dict[str, Any],
+    entity_id: str,
+    state: str,
+    unit: str | None,
+    changed: datetime,
+    tz: tzinfo,
+    app: str | None = None,
 ) -> Measurement | None:
     """The reading a linked entity's state carries, or None when it carries none."""
     try:
@@ -229,5 +348,5 @@ def measurement(
         measured_at=at,
         source=link["platform"],
         person_id=link["person_id"],
-        extra={"entity_id": entity_id},
+        extra={"entity_id": entity_id, **({"app": app} if app else {})},
     )

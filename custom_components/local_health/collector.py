@@ -19,7 +19,8 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SIGNAL_UPDATED
-from .core.discovery import measurement, recognize, session_sensors
+from .core.discovery import Recognition, measurement, recognize, session_sensors, told
+from .core.duplicates import origin
 from .core.model import COUNTERS, Measurement, on_scale
 from .core.store import Store
 
@@ -37,6 +38,7 @@ class Collector:
         self._last: dict[str, float] = {}
         # Linked entity -> the timestamp sensors of the session its value is: (end, start).
         self._sessions: dict[str, tuple[str, str]] = {}
+        self._found: dict[str, Recognition] = {}
         self._unsubscribe: list[CALLBACK_TYPE] = []
         self._unsubscribe_states: CALLBACK_TYPE | None = None
         self._check = Debouncer(hass, _LOGGER, cooldown=10, immediate=False, function=self._async_announce)
@@ -45,6 +47,12 @@ class Collector:
         self._links = {link["entity_id"]: link for link in await self._run(self.store.links)}
         self._last = await self._run(self.store.last_values)
         self._track()
+        # The app's sensors in bpm were all taken for a heart rate before they were known.
+        for entity_id, found in self._found.items():
+            link = self._links[entity_id]
+            if link["platform"] == "mobile_app" and link["metric"] != found.metric:
+                self._links[entity_id] = {**link, "metric": found.metric, "daily": found.daily}
+                await self._run(self.store.link, [self._links[entity_id]])
         self._unsubscribe.append(
             self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._async_registry_updated)
         )
@@ -192,13 +200,18 @@ class Collector:
     def _track(self) -> None:
         registry = er.async_get(self.hass)
         self._sessions = {}
+        self._found = {}
         for entity_id in self._links:
-            if (entry := registry.async_get(entity_id)) and (
-                ids := session_sensors(entry.platform, entry.unique_id)
+            if (entry := registry.async_get(entity_id)) is None:
+                continue
+            if found := recognize(
+                entry.platform, entry.unique_id, entry.original_device_class, entry.unit_of_measurement
             ):
-                found = [registry.async_get_entity_id(entry.domain, entry.platform, i) for i in ids]
-                if all(found):
-                    self._sessions[entity_id] = (found[0], found[1])
+                self._found[entity_id] = found
+            if ids := session_sensors(entry.platform, entry.unique_id):
+                sensors = [registry.async_get_entity_id(entry.domain, entry.platform, i) for i in ids]
+                if all(sensors):
+                    self._sessions[entity_id] = (sensors[0], sensors[1])
         if self._unsubscribe_states:
             self._unsubscribe_states()
         self._unsubscribe_states = (
@@ -219,22 +232,37 @@ class Collector:
             if not (link := self._links.get(state.entity_id)):
                 continue
             changed, start = state.last_changed, None
+            found = self._found.get(state.entity_id)
+            from_phone = link["platform"] == "mobile_app"
+            at = None
+            if from_phone:
+                at, start = told(state.attributes)
+                # Without a time of its own, a reading is dated when it arrives. To the minute: the two
+                # halves of a blood pressure arrive a moment apart.
+                changed = at or (changed if link["daily"] else changed.replace(second=0, microsecond=0))
             if session := self._sessions.get(state.entity_id):
                 changed, start = (_shown_at(self.hass, sensor, state, dates) for sensor in session)
                 if changed is None or start is None:
                     _LOGGER.debug("Skipping %s: its session has no time", state.entity_id)
                     continue
-            if (m := self._measurement(link, state, changed)) is None:
+            if (m := self._measurement(link, state, changed, found.app if found else None)) is None:
+                continue
+            if found and found.since_boot:
+                added += await self._run(self.store.add_count, m, changed)
                 continue
             if start:
                 added += await self._run(self.store.put_session, m, start.isoformat())
                 continue
             if link["daily"]:
+                # After a restart the last value comes back before the phone sends one: yesterday's
+                # total or night must not count for today.
+                if from_phone and at is None and self._last.get(state.entity_id) == m.value:
+                    continue
                 added += await self._run(self.store.put_daily, m)
                 if m.metric in COUNTERS:
                     # The running total as the sensor showed it: the day's detail, hour by hour.
                     series_id = await self._run(
-                        self.store.series_id, m.person_id, m.metric, link["platform"], True
+                        self.store.series_id, m.person_id, m.metric, origin(m.source, m.extra), True
                     )
                     sample = (changed, on_scale(m.metric, m.value))
                     await self._run(self.store.add_samples, series_id, [sample])
@@ -244,13 +272,15 @@ class Collector:
                         m.metric,
                         [dt_util.as_local(changed).date()],
                     )
-            elif self._last.get(state.entity_id) != m.value:
+            elif at or self._last.get(state.entity_id) != m.value:
                 # A restored or repeated state carries no new reading.
                 added += len(await self._run(self.store.add_measurements, [m]))
             self._last[state.entity_id] = m.value
         return added
 
-    def _measurement(self, link: dict[str, Any], state: State, changed: datetime) -> Measurement | None:
+    def _measurement(
+        self, link: dict[str, Any], state: State, changed: datetime, app: str | None
+    ) -> Measurement | None:
         if state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             return None
         m = measurement(
@@ -260,6 +290,7 @@ class Collector:
             state.attributes.get("unit_of_measurement"),
             changed,
             dt_util.get_default_time_zone(),
+            app,
         )
         if m is None:
             _LOGGER.debug("Skipping %s: %s %s", state.entity_id, state.state, link["metric"])

@@ -21,7 +21,7 @@ from .admin import DataAdmin
 from .ranking import Ranking
 from .migrations import MIGRATIONS
 from .series import from_ms, to_ms
-from .model import COUNTERS, DAILY, METRICS, Measurement, sample_scale
+from .model import COUNTERS, DAILY, METRICS, Measurement, on_scale, sample_scale
 
 # Day counter series hold the detail behind a daily row, not readings of their own.
 _NOT_COUNTER = "s.metric NOT IN (" + ",".join(f"'{m}'" for m in COUNTERS) + ")"
@@ -32,6 +32,7 @@ class Store(DataAdmin, Ranking):
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
+        self._counting = threading.Lock()
         self._paused = False
         self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self._db.row_factory = sqlite3.Row
@@ -277,6 +278,31 @@ class Store(DataAdmin, Ranking):
                     json.dumps(extra),
                 ),
             )
+        return True
+
+    def add_count(self, measurement: Measurement, at: datetime) -> bool:
+        """Store what a counter that runs since the phone's last restart gained since its last state,
+        on the day it is seen. Return whether anything was added."""
+        m, now = measurement, to_ms(at)
+        key = f"counter:{m.extra['entity_id']}"
+        # Read and written in one go: two states close together must not count the same steps.
+        with self._counting:
+            last = self.setting(key)
+            before, value = (float(part) for part in last.split(":")) if last else (0, 0)
+            if now <= before:
+                return False
+            self.set_setting(key, f"{now}:{m.value}")
+            # Lower than before: the phone restarted and counts from zero again.
+            gained = m.value - value if m.value >= value else m.value
+            # Nothing to compare with, or over a day without news: no day to give the steps to.
+            if gained <= 0 or now - before > 86_400_000:
+                return False
+            day = self._day(now)
+            midnight = to_ms(datetime.combine(day, datetime.min.time(), self._tz))
+            start = max(int(before), midnight)
+            series_id = self.series_id(m.person_id, m.metric, duplicates.origin(m.source, m.extra))
+            self.add_samples(series_id, [(from_ms(start), on_scale(m.metric, gained), now - start)])
+            self.refresh_totals(m.person_id, m.metric, [day])
         return True
 
     def last_values(self) -> dict[str, float]:
