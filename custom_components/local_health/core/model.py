@@ -109,6 +109,28 @@ METRICS: dict[str, Metric] = {
     "fiber": Metric("g", 10),
     "sugar": Metric("g", 10),
     "sodium": Metric("g", 1000),
+    "blood_glucose": Metric("mg/dL", 10),
+    "blood_ketones": Metric("mmol/L", 100),
+}
+
+# What can be entered by hand: readings of one moment, not totals of a day. Blood pressure is one
+# reading with two values.
+MANUAL: dict[str, tuple[str, ...]] = {
+    "weight": ("weight",),
+    "blood_pressure": ("blood_pressure_systolic", "blood_pressure_diastolic"),
+    "blood_glucose": ("blood_glucose",),
+    "blood_ketones": ("blood_ketones",),
+    "pulse": ("pulse",),
+    "body_temperature": ("body_temperature",),
+    "spo2": ("spo2",),
+    "respiratory_rate": ("respiratory_rate",),
+    "bmi": ("bmi",),
+    "body_fat": ("body_fat",),
+    "fat_mass": ("fat_mass",),
+    "muscle_mass": ("muscle_mass",),
+    "bone_mass": ("bone_mass",),
+    "body_water": ("body_water",),
+    "visceral_fat": ("visceral_fat",),
 }
 
 

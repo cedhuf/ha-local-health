@@ -258,6 +258,32 @@
     "sync": {
       "name": "Synchroniser les appareils",
       "description": "Se connecte à chaque appareil à portée et lit ses nouvelles mesures."
+    },
+    "add_reading": {
+      "name": "Ajouter une mesure",
+      "description": "Enregistre une mesure saisie à la main, ou envoyée par une automatisation ou un script.",
+      "fields": {
+        "person": {
+          "name": "Personne",
+          "description": "À qui est la mesure : une personne Home Assistant ou, en YAML, le nom de quelqu'un sans compte."
+        },
+        "measurement": {
+          "name": "Mesure",
+          "description": "Ce qui a été mesuré."
+        },
+        "value": {
+          "name": "Valeur",
+          "description": "Un nombre avec un point pour les décimales, comme 72.4. Pour la tension, les deux valeurs : 120/80."
+        },
+        "unit": {
+          "name": "Unité",
+          "description": "L'unité de la valeur, convertie si besoin. Sans unité : kg, mmHg, °C, bpm, %, mg/dL pour la glycémie, mmol/L pour les cétones."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Le moment de la mesure, dans le passé pour d'anciennes mesures. Sans date : maintenant."
+        }
+      }
     }
   },
   "options": {
@@ -274,6 +300,45 @@
   "exceptions": {
     "no_pending": {
       "message": "Aucune mesure n'attend d'être attribuée."
+    },
+    "not_loaded": {
+      "message": "Local Health n'est pas chargé."
+    },
+    "future_date": {
+      "message": "La date est dans le futur."
+    },
+    "invalid_value": {
+      "message": "{value} n'est pas une valeur valide : entrez un nombre supérieur à 0, avec un point pour les décimales."
+    },
+    "invalid_pressure": {
+      "message": "{value} n'est pas une tension valide : entrez les deux valeurs, comme 120/80."
+    },
+    "invalid_unit": {
+      "message": "{unit} n'est pas une unité de cette mesure."
+    },
+    "unknown_person": {
+      "message": "{person} n'est ni une personne Home Assistant, ni le nom d'une seule personne dans Local Health."
+    }
+  },
+  "selector": {
+    "measurement": {
+      "options": {
+        "weight": "Poids",
+        "blood_pressure": "Tension artérielle",
+        "blood_glucose": "Glycémie",
+        "blood_ketones": "Cétonémie",
+        "pulse": "Pouls",
+        "body_temperature": "Température",
+        "spo2": "SpO₂",
+        "respiratory_rate": "Fréquence respiratoire",
+        "bmi": "IMC",
+        "body_fat": "Masse grasse (%)",
+        "fat_mass": "Masse grasse (kg)",
+        "muscle_mass": "Masse musculaire",
+        "bone_mass": "Masse osseuse",
+        "body_water": "Eau corporelle",
+        "visceral_fat": "Graisse viscérale"
+      }
     }
   }
 }

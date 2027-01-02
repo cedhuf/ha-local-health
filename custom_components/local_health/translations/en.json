@@ -258,6 +258,32 @@
     "sync": {
       "name": "Synchronize devices",
       "description": "Connects to every paired device in range and reads its new measurements."
+    },
+    "add_reading": {
+      "name": "Add a reading",
+      "description": "Stores a reading entered by hand, or sent by an automation or a script.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Whose reading it is: a Home Assistant person, or in YAML the name of someone without an account."
+        },
+        "measurement": {
+          "name": "Measurement",
+          "description": "What was measured."
+        },
+        "value": {
+          "name": "Value",
+          "description": "A number with a point for decimals, such as 72.4. For blood pressure, both values: 120/80."
+        },
+        "unit": {
+          "name": "Unit",
+          "description": "The unit of the value, converted when needed. Left out: kg, mmHg, °C, bpm, %, mg/dL for glucose, mmol/L for ketones."
+        },
+        "date": {
+          "name": "Date",
+          "description": "When it was measured, in the past for older readings. Left out: now."
+        }
+      }
     }
   },
   "options": {
@@ -274,6 +300,45 @@
   "exceptions": {
     "no_pending": {
       "message": "No measurement is waiting to be attributed."
+    },
+    "not_loaded": {
+      "message": "Local Health is not loaded."
+    },
+    "future_date": {
+      "message": "The date is in the future."
+    },
+    "invalid_value": {
+      "message": "{value} is not a valid value: enter one number above 0, with a point for decimals."
+    },
+    "invalid_pressure": {
+      "message": "{value} is not a valid blood pressure: enter both values, such as 120/80."
+    },
+    "invalid_unit": {
+      "message": "{unit} is not a unit of this measurement."
+    },
+    "unknown_person": {
+      "message": "{person} is not a Home Assistant person, nor the name of exactly one person in Local Health."
+    }
+  },
+  "selector": {
+    "measurement": {
+      "options": {
+        "weight": "Weight",
+        "blood_pressure": "Blood pressure",
+        "blood_glucose": "Blood glucose",
+        "blood_ketones": "Blood ketones",
+        "pulse": "Pulse",
+        "body_temperature": "Temperature",
+        "spo2": "SpO₂",
+        "respiratory_rate": "Respiratory rate",
+        "bmi": "BMI",
+        "body_fat": "Body fat",
+        "fat_mass": "Fat mass",
+        "muscle_mass": "Muscle mass",
+        "bone_mass": "Bone mass",
+        "body_water": "Body water",
+        "visceral_fat": "Visceral fat"
+      }
     }
   }
 }

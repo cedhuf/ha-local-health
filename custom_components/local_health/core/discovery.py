@@ -188,6 +188,9 @@ _FACTORS = {
     ("m", "cm"): 100,
     ("mL", "L"): 0.001,
     ("mg", "g"): 0.001,
+    # Glucose: 18 is the factor Home Assistant uses too.
+    ("mmol/L", "mg/dL"): 18,
+    ("g/L", "mg/dL"): 100,
 }
 
 

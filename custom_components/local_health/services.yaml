@@ -1,3 +1,49 @@
 sync:
   name: Synchronize devices
   description: Connects to every paired device in range and reads its new measurements.
+
+add_reading:
+  name: Add a reading
+  description: Stores a reading entered by hand, or sent by an automation or a script.
+  fields:
+    person:
+      required: true
+      selector:
+        entity:
+          domain: person
+    measurement:
+      required: true
+      selector:
+        select:
+          translation_key: measurement
+          options:
+            - weight
+            - blood_pressure
+            - blood_glucose
+            - blood_ketones
+            - pulse
+            - body_temperature
+            - spo2
+            - respiratory_rate
+            - bmi
+            - body_fat
+            - fat_mass
+            - muscle_mass
+            - bone_mass
+            - body_water
+            - visceral_fat
+    value:
+      required: true
+      example: "72.4"
+      selector:
+        text:
+    unit:
+      example: lb
+      selector:
+        select:
+          custom_value: true
+          options: ["kg", "lb", "mg/dL", "mmol/L", "g/L", "°C", "°F"]
+    date:
+      example: "2027-01-02 08:30:00"
+      selector:
+        datetime:

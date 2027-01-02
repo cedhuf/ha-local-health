@@ -32,6 +32,8 @@ def default(origin: str) -> tuple[str, str]:
     if parts[0].endswith("_legacy"):
         # Readings set apart until an import replaces them: never another origin's copy.
         return origin, APP
+    if origin == "manual":
+        return origin, APP
     if len(parts) == 1:
         return origin, PHONE if origin in PHONE_PLATFORMS else DEVICE
     if len(parts) == 3:

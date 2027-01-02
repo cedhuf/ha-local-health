@@ -19,6 +19,7 @@ from .core.model import COUNTERS
 from .core.admin import put_restore
 from .core.store import Store
 from .devices.device import Device
+from .manual import SCHEMA as ADD_READING_SCHEMA, async_add_reading
 from .migrate import async_import_legacy, async_merge_import_duplicates, async_move_scale_pulse
 from .panel import async_register_panel, async_remove_panel
 from .transfer import async_wait_import
@@ -45,6 +46,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                 await device.async_sync_device()
 
     hass.services.async_register(DOMAIN, "sync", sync)
+    hass.services.async_register(DOMAIN, "add_reading", async_add_reading, schema=ADD_READING_SCHEMA)
     return True
 
 
