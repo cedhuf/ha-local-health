@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.0
+
+Thank you to [@Ratief](https://github.com/Ratief), whose steps were not picked up!
+
+### Added
+
+- **The Home Assistant app as a source** ([#14](https://github.com/cedhuf/ha-local-health/issues/14)): link the sensors your phone sends from Apple Health or Health Connect, such as steps, weight, blood pressure, glucose, sleep and heart rate. The steps counted by the phone itself are read too, on Android included, where that sensor counts since the phone last restarted. See [Home Assistant app](https://cedhuf.github.io/ha-local-health/sources/home-assistant-app/) for what is kept and its limits.
+
+These sensors were mapped from the code of both apps and tested with simulated values only. If a value looks wrong on your phone, please open an issue.
+
+### Good to know
+
+- Home Assistant may tell you once that health data was found on your phone. Nothing is kept until you link it to a person.
+- On iPhone, the app does not say when a reading was taken: it is dated when it arrives.
+
 ## 0.6.2
 
 Thank you to [@agigante80](https://github.com/agigante80), who fixed the times of the panel, and to [@Ratief](https://github.com/Ratief), who asked for readings entered by hand!
