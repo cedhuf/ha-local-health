@@ -18,6 +18,8 @@ export function locale(hass) {
   return `${language(hass)}-u-hc-${hour12 ? "h12" : "h23"}`;
 }
 
+export const clock = (at, lang) => new Date(at).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+
 export function t(hass, key, vars = {}) {
   const text = strings[language(hass)][key] ?? strings.en[key] ?? key;
   return text.replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "");

@@ -33,6 +33,11 @@
             showSymbol: data.length < 90,
           };
     });
+    // ECharts writes 24 hours by default. Naming one unit turns off its bold labels, so all are named.
+    const label = (format) => [format, `{primary|${format}}`];
+    const hour = label("{hh}:{mm} {A}");
+    const hour12 = new Intl.DateTimeFormat(lang, { hour: "numeric" }).resolvedOptions().hour12;
+    const formatter = hour12 ? { year: label("{yyyy}"), month: label("{MMM}"), day: label("{d}"), hour, minute: hour } : undefined;
     return {
       animation: false,
       grid: { left: 8, right: 12, top: 12, bottom: 4, containLabel: true },
@@ -51,7 +56,7 @@
         max: Date.now(),
         axisLine: { lineStyle: { color: line } },
         axisTick: { show: false },
-        axisLabel: { color: text, hideOverlap: true },
+        axisLabel: { color: text, hideOverlap: true, formatter },
         splitLine: { show: false },
       },
       yAxis: {

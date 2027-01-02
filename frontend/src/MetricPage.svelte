@@ -5,6 +5,7 @@
   import Chart from "./Chart.svelte";
   import Ranges from "./Ranges.svelte";
   import { formatValues, originLabel } from "./readings.js";
+  import { clock } from "./i18n.js";
 
   let { person, row, latest, isAdmin, t, lang } = $props();
 
@@ -74,7 +75,7 @@
     return out;
   });
 
-  const time = (ms) => new Date(ms).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+  const time = (ms) => clock(ms, lang);
   const date = (ms) => new Date(ms).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
   const unit = $derived(row.duration ? "" : row.unit);
 

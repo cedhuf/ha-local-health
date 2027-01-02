@@ -2,6 +2,7 @@
   import Icon from "./Icon.svelte";
   import SleepCard from "./SleepCard.svelte";
   import Spark from "./Spark.svelte";
+  import { clock } from "./i18n.js";
   import { formatValues, rowOf, stageTotals } from "./readings.js";
 
   // One day of a person: the night that ended it, the day's activity, the heart hour by hour.
@@ -56,6 +57,7 @@
   const heart = $derived(hours.length || resting != null || hrv != null);
 
   const n = (v) => new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(v);
+  const hourLabel = (hour) => clock(new Date(2026, 0, 1, hour), lang);
   const R = 42;
   const C = 2 * Math.PI * R;
 </script>
@@ -102,7 +104,7 @@
         </div>
         <div class="byhour">
           <Spark kind="bars" data={{ values: stepHours ?? Array(24).fill(0), mean: 0 }} height={56} color="var(--lh-green)" />
-          <p class="axis"><span>00:00</span><span>{t("stepsByHour")}</span><span>23:00</span></p>
+          <p class="axis"><span>{hourLabel(0)}</span><span>{t("stepsByHour")}</span><span>{hourLabel(23)}</span></p>
         </div>
       </article>
 
@@ -120,7 +122,7 @@
           {#if hours.length}
             <div>
               <Spark kind="range" data={slots} height={130} color="var(--lh-pink)" />
-              <p class="axis"><span>00:00</span><span>23:00</span></p>
+              <p class="axis"><span>{hourLabel(0)}</span><span>{hourLabel(23)}</span></p>
             </div>
           {:else}
             <p class="nohours">{t("noHours")}</p>

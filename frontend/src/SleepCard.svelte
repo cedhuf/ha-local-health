@@ -2,13 +2,14 @@
   import Icon from "./Icon.svelte";
   import Spark from "./Spark.svelte";
   import { formatValues, rowOf } from "./readings.js";
+  import { clock } from "./i18n.js";
 
   // A night in stages, on the dark card; the same zones on every night, so the card keeps its size.
   let { night, totals, minutes, hint = null, title = null, t, lang, onOpen, children } = $props();
 
   const row = rowOf("sleep_session");
   const STAGES = ["awake", "rem", "core", "deep"];
-  const time = (ms) => new Date(ms).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+  const time = (ms) => clock(ms, lang);
   const parts = $derived(STAGES.filter((s) => totals[s]));
   const span = $derived(
     night?.segments.length ? `${time(night.segments[0][0])} ${t("to")} ${time(Math.max(...night.segments.map((s) => s[1])))}` : "",
