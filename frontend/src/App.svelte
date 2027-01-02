@@ -2,7 +2,8 @@
   import { tick, untrack } from "svelte";
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
-  import { mdiArrowLeft, mdiMenu, mdiCogOutline } from "@mdi/js";
+  import { mdiArrowLeft, mdiMenu, mdiCogOutline, mdiPlus } from "@mdi/js";
+  import AddReading from "./AddReading.svelte";
   import Board from "./Board.svelte";
   import DeviceDetail from "./DeviceDetail.svelte";
   import Onboarding from "./Onboarding.svelte";
@@ -24,6 +25,9 @@
   let ready = $state({ sources: false, devices: false });
   let failed = $state(false);
   let now = $state(Date.now());
+  let adding = $state(false);
+  // Counts the readings added here: the page shown starts again with them.
+  let added = $state(0);
   let root;
   let scroller;
 
@@ -76,7 +80,7 @@
   const personKey = $derived(personMatch?.[1] ?? null);
   const metricRow = $derived(personMatch?.[2] ? ROWS.find((r) => r.key === personMatch[2]) : null);
   const allData = $derived(personMatch?.[2] === "all");
-  const person = $derived(personKey ? people.find((p) => p.key === decodeURIComponent(personKey)) : null);
+  const person = $derived(personKey ? people.find((p) => [p.key, p.haPerson].includes(decodeURIComponent(personKey))) : null);
   const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
 
   const conn = $derived(panel.hass?.connection);
@@ -174,8 +178,14 @@
       </button>
     {/if}
     <span class="title">{title}</span>
+    <span class="space"></span>
+    {#if person && !onboarding}
+      <button class="icon" onclick={() => (adding = true)} aria-label={t("addReading")} title={t("addReading")}>
+        <svg viewBox="0 0 24 24"><path d={mdiPlus} /></svg>
+      </button>
+    {/if}
     {#if isAdmin && !onSettings && !onboarding}
-      <button class="icon end" onclick={() => navigate("/settings")} aria-label={t("settings")} title={t("settings")}>
+      <button class="icon" onclick={() => navigate("/settings")} aria-label={t("settings")} title={t("settings")}>
         <svg viewBox="0 0 24 24"><path d={mdiCogOutline} /></svg>
       </button>
     {/if}
@@ -186,7 +196,7 @@
     {#if failed}
       <p class="error" role="alert">{t("error")}</p>
     {:else if overview && (detail?.[1] !== "source" || ready.sources) && (detail?.[1] !== "device" || ready.devices)}
-      {#key `${person?.key}${path}${onboarding}`}
+      {#key `${person?.key}${path}${onboarding}${added}`}
         <div in:fly={{ y: 8, duration: fades ? 0 : 260 * motion, easing: cubicOut }}>
           {#if onSettings && !isAdmin}
             <p class="intro">{t("adminOnly")}</p>
@@ -254,6 +264,18 @@
     {/if}
   </main>
   </div>
+  {#if adding && person}
+    <AddReading
+      {hass}
+      {person}
+      row={metricRow}
+      {t}
+      onClose={(saved) => {
+        adding = false;
+        if (saved) load().then(() => added++);
+      }}
+    />
+  {/if}
 </div>
 
 <style>
@@ -409,8 +431,8 @@
     font-size: var(--ha-font-size-xl, 1.25rem);
     font-weight: 400;
   }
-  .end {
-    margin-left: auto;
+  .space {
+    flex: 1;
   }
   .intro {
     max-width: 62ch;

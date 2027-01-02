@@ -13,6 +13,8 @@ export const ROWS = [
   { key: "wrist_temperature", metrics: ["wrist_temperature"], digits: 1, unit: "°C" },
   { key: "breathing_disturbances", metrics: ["breathing_disturbances"], digits: 1, unit: "/h" },
   { key: "apnea_hypopnea_index", metrics: ["apnea_hypopnea_index"], digits: 1, unit: "/h", daily: true },
+  { key: "blood_glucose", metrics: ["blood_glucose"], digits: 0, unit: "mg/dL" },
+  { key: "blood_ketones", metrics: ["blood_ketones"], digits: 1, unit: "mmol/L" },
   { key: "weight", metrics: ["weight"], digits: 1, unit: "kg" },
   { key: "body_fat", metrics: ["body_fat"], digits: 1, unit: "%" },
   { key: "fat_mass", metrics: ["fat_mass"], digits: 1, unit: "kg" },
@@ -81,6 +83,25 @@ export const ROWS = [
   { key: "sodium", metrics: ["sodium"], digits: 1, unit: "g", daily: true },
 ];
 
+// What can be entered by hand, as the add_reading action names it, and the units it is typed in.
+export const MANUAL = {
+  weight: ["kg", "lb"],
+  blood_pressure: ["mmHg"],
+  blood_glucose: ["mg/dL", "mmol/L", "g/L"],
+  blood_ketones: ["mmol/L"],
+  pulse: ["bpm"],
+  body_temperature: ["°C", "°F"],
+  spo2: ["%"],
+  respiratory_rate: ["/min"],
+  bmi: ["kg/m²"],
+  body_fat: ["%"],
+  fat_mass: ["kg", "lb"],
+  muscle_mass: ["kg", "lb"],
+  bone_mass: ["kg", "lb"],
+  body_water: ["kg", "lb"],
+  visceral_fat: [""],
+};
+
 // File formats that can be imported, and the name of each.
 export const IMPORTS = { apple_health: "appleHealth", google_takeout: "googleHealth" };
 
@@ -95,7 +116,7 @@ export const metricLabel = (metric, t) =>
 export function originLabel(origin, t) {
   const cut = origin.indexOf("/");
   const source = cut < 0 ? origin : origin.slice(0, cut);
-  const name = source.startsWith("apple_health") ? t("appleHealth") : source === "google_takeout" ? t(IMPORTS.google_takeout) : (SOURCE_NAMES[source] ?? source);
+  const name = source.startsWith("apple_health") ? t("appleHealth") : source === "manual" ? t("manual") : source === "google_takeout" ? t(IMPORTS.google_takeout) : (SOURCE_NAMES[source] ?? source);
   return cut < 0 ? name : `${name} (${origin.slice(cut + 1).replace("/", ", ")})`;
 }
 
@@ -181,6 +202,8 @@ export const LOOKS = {
   respiratory_rate: ["lungs", "cyan"],
   hrv_rmssd: ["pulse", "pink"],
   hrv_sdnn: ["pulse", "pink"],
+  blood_glucose: ["water", "red"],
+  blood_ketones: ["water", "orange"],
   weight: ["scale", "teal"],
   body_fat: ["percent", "teal"],
   fat_mass: ["percent", "teal"],
@@ -350,7 +373,7 @@ export const USER_DATA = "local_health";
 /** Themes of the trends, each row in one; a group's first row in the chosen order gets the large card. */
 export const GROUPS = [
   { key: "heart", rows: ["blood_pressure", "resting_heart_rate", "readiness", "hrv_rmssd", "hrv_sdnn", "pulse", "heart_rate", "walking_heart_rate", "pulse_wave_velocity"] },
-  { key: "body", rows: ["weight", "body_fat", "lean_body_mass", "fat_mass", "muscle_mass", "bone_mass", "bmi", "height", "vo2_max", "body_water", "extracellular_water", "intracellular_water", "visceral_fat", "vascular_age", "metabolic_age", "basal_metabolic_rate", "electrodermal_activity", "electrodermal_activity_left", "electrodermal_activity_right"] },
+  { key: "body", rows: ["weight", "blood_glucose", "blood_ketones", "body_fat", "lean_body_mass", "fat_mass", "muscle_mass", "bone_mass", "bmi", "height", "vo2_max", "body_water", "extracellular_water", "intracellular_water", "visceral_fat", "vascular_age", "metabolic_age", "basal_metabolic_rate", "electrodermal_activity", "electrodermal_activity_left", "electrodermal_activity_right"] },
   { key: "activity", rows: ["steps", "active_energy", "distance", "floors", "total_energy", "elevation", "activity_active", "activity_light", "activity_moderate", "activity_vigorous", "sedentary", "zone_minutes", "zone_fat_burn", "zone_cardio", "zone_peak", "cardio_load"] },
   { key: "sleep", rows: ["sleep_session", "sleep_score", "sleep_in_bed", "sleep_latency", "sleep_after_wake", "sleep_efficiency", "sleep_wake_count", "sleep_out_of_bed_count", "sleep_rem_count", "sleep_heart_rate", "sleep_heart_rate_min", "sleep_heart_rate_max", "sleep_hrv_start", "sleep_hrv_end", "apnea_hypopnea_index", "breathing_disturbances", "breathing_intensity", "respiratory_rate_min", "respiratory_rate_max", "snoring", "snoring_episodes"] },
   { key: "breath", rows: ["spo2", "respiratory_rate", "temperature", "wrist_temperature", "skin_temperature"] },
