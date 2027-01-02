@@ -58,6 +58,28 @@ Events for automations: `local_health_measurement`, `local_health_attribution`, 
 
 Local Health finds the health sensors of Withings, Google Health and others in **Settings** > **Integrations**. Link the ones you want and every value is kept from then on, with what the recorder still holds. [Sources](/ha-local-health/sources/) lists what each one gives.
 
+## Enter a reading by hand
+
+On a person's page, the **+** button at the top adds a reading: weight, blood pressure, glucose, ketones, pulse, temperature, SpO₂, respiratory rate, BMI or body composition, now or at a past date.
+
+The `local_health.add_reading` action does the same from an automation, a script or your own dashboard:
+
+```yaml
+action: local_health.add_reading
+data:
+  person: person.ann
+  measurement: blood_pressure
+  value: "120/80"
+  date: "2026-05-01 08:30:00"
+```
+
+- `person` is a Home Assistant person, or the name of someone without an account.
+- `value` is a number with a point for decimals. Blood pressure takes both values, as above.
+- `unit` is optional. Without it, values are in kg, °C, mg/dL for glucose and mmol/L for ketones; lb, °F, and mmol/L or g/L for glucose are converted.
+- `date` is optional, and now by default. A script can send years of old readings this way: the same reading sent twice is stored once.
+
+Totals of a day, such as steps, sleep or food, cannot be entered by hand.
+
 ## Import your history
 
 **Settings** > **Imported files** takes an [Apple Health](/ha-local-health/sources/apple-health/) export or a [Google Takeout](/ha-local-health/sources/google-takeout/) export, and runs in the background. Importing the same file again adds nothing twice.
