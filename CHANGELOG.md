@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.2
+
+Thank you to [@agigante80](https://github.com/agigante80), who fixed the times of the panel, and to [@Ratief](https://github.com/Ratief), who asked for readings entered by hand!
+
+### Added
+
+- **Readings entered by hand** ([#14](https://github.com/cedhuf/ha-local-health/issues/14)): a **+** button on a person's page, and the `local_health.add_reading` action for automations, scripts and dashboards. Weight, blood pressure, glucose, ketones, pulse, temperature, SpO₂, respiratory rate, BMI and body composition, now or at a past date. Values in lb, °F, mmol/L or g/L are converted, and the same reading sent twice is stored once. See [Enter a reading by hand](https://cedhuf.github.io/ha-local-health/getting-started/#enter-a-reading-by-hand).
+- **Blood glucose** and **blood ketones**, two new measurements. Glucose is shown in mg/dL.
+
+### Fixed
+
+- Times in the panel follow the language and the 12 or 24 hour format of your Home Assistant profile. Everyone reading it in English had a 12-hour clock. By [@agigante80](https://github.com/agigante80) ([#13](https://github.com/cedhuf/ha-local-health/pull/13)). The hours under the charts follow it too.
+
 ## 0.6.1
 
 ### Fixed
